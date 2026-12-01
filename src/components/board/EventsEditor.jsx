@@ -6,6 +6,8 @@ import {
 import BoardService from '../../services/BoardService';
 import { useAuth } from '../../context/AuthContext';
 import { PERMISSIONS } from '../../utils/permissions';
+import AudienceNameHint from './AudienceNameHint';
+import { withName } from '../../utils/audienceFromName';
 
 const audienceOptions = [
   { value: 'both', label: 'Everyone', color: 'bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300', border: 'border-purple-200 dark:border-purple-700' },
@@ -34,7 +36,7 @@ function EventForm({ isNew, formData, setFormData, onCancel, onSave }) {
           <input
             type="text"
             value={formData.name}
-            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+            onChange={(e) => setFormData(withName(formData, 'name', e.target.value))}
             className="w-full px-3 py-2.5 border border-gray-200 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-indigo-500 bg-white dark:bg-gray-900"
             placeholder="e.g., Weekly Halaqa"
           />
@@ -86,6 +88,7 @@ function EventForm({ isNew, formData, setFormData, onCancel, onSave }) {
               </button>
             ))}
           </div>
+          <AudienceNameHint name={formData.name} audience={formData.audience} />
         </div>
 
         <div className="md:col-span-2">
