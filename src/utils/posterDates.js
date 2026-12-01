@@ -80,3 +80,12 @@ export function isShowing(startDate, endDate, now = new Date()) {
   if (endDate && today > endDate) return false;
   return true;
 }
+
+/**
+ * Whether a poster's last day (its end date, included) is behind `now`'s day,
+ * so it will not show again. A poster with no end date never is; one that has
+ * not started yet is upcoming, not outdated.
+ */
+export function isOutdated(endDate, now = new Date()) {
+  return Boolean(endDate) && localDay(now) > endDate;
+}

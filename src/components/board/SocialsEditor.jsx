@@ -5,6 +5,8 @@ import {
 import BoardService from '../../services/BoardService';
 import { useAuth } from '../../context/AuthContext';
 import { PERMISSIONS } from '../../utils/permissions';
+import AudienceNameHint from './AudienceNameHint';
+import { withName } from '../../utils/audienceFromName';
 import {
   SOCIAL_PLATFORMS,
   socialPlatform,
@@ -302,7 +304,7 @@ function SocialsEditor({ socials = [], onUpdate, showMessage }) {
                   id="social-name"
                   type="text"
                   value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  onChange={(e) => setFormData(withName(formData, 'name', e.target.value))}
                   className={INPUT_CLASS}
                   placeholder="e.g., MSA Instagram"
                 />
@@ -388,6 +390,7 @@ function SocialsEditor({ socials = [], onUpdate, showMessage }) {
                       </button>
                     ))}
                   </div>
+                  <AudienceNameHint name={formData.name} audience={formData.audience} />
                 </div>
               </div>
 

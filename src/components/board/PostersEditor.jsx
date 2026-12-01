@@ -6,7 +6,9 @@ import {
 import BoardService from '../../services/BoardService';
 import { useAuth } from '../../context/AuthContext';
 import { PERMISSIONS } from '../../utils/permissions';
-import { isShowing, localDay } from '../../utils/posterDates';
+import { isOutdated, isShowing, localDay } from '../../utils/posterDates';
+import AudienceNameHint from './AudienceNameHint';
+import { withName } from '../../utils/audienceFromName';
 
 /**
  * PostersEditor - Grid-based poster management with drag-drop upload.
@@ -21,6 +23,7 @@ function PostersEditor({ posters = [], onUpdate, showMessage }) {
   const [editingId, setEditingId] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterAudience, setFilterAudience] = useState('all');
+  const [hideOutdated, setHideOutdated] = useState(true);
   const [previewUrl, setPreviewUrl] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
   const [dragOver, setDragOver] = useState(false);
@@ -65,7 +68,8 @@ function PostersEditor({ posters = [], onUpdate, showMessage }) {
 
   const filteredPosters = safePosters
     .filter(p => p.title?.toLowerCase().includes(searchTerm.toLowerCase()))
-    .filter(p => filterAudience === 'all' || p.audience === filterAudience);
+    .filter(p => filterAudience === 'all' || p.audience === filterAudience)
+    .filter(p => !hideOutdated || !isOutdated(p.endDate));
 
   const isPosterActive = (poster) => isShowing(poster.startDate, poster.endDate);
 
@@ -210,29 +214,42 @@ function PostersEditor({ posters = [], onUpdate, showMessage }) {
       </div>
 
       {/* Filters */}
-      <div className="flex gap-2 flex-wrap">
-        <button
-          onClick={() => setFilterAudience('all')}
-          className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
-            filterAudience === 'all' ? 'bg-gray-900 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
-          }`}
-        >
-          All ({safePosters.length})
-        </button>
-        {audienceOptions.map(opt => (
+      <div className="flex items-center gap-4 flex-wrap">
+        <div className="flex gap-2 flex-wrap">
           <button
-            key={opt.value}
-            onClick={() => setFilterAudience(opt.value)}
+            onClick={() => setFilterAudience('all')}
             className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
-              filterAudience === opt.value ? 'bg-gray-900 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+              filterAudience === 'all' ? 'bg-gray-900 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
             }`}
           >
-            {opt.label} ({safePosters.filter(p => p.audience === opt.value).length})
+            All ({safePosters.length})
           </button>
-        ))}
-        <span className="ml-auto text-sm text-gray-500 dark:text-gray-400 py-1.5">
-          {safePosters.filter(isPosterActive).length} active now
-        </span>
+          {audienceOptions.map(opt => (
+            <button
+              key={opt.value}
+              onClick={() => setFilterAudience(opt.value)}
+              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
+                filterAudience === opt.value ? 'bg-gray-900 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+              }`}
+            >
+              {opt.label} ({safePosters.filter(p => p.audience === opt.value).length})
+            </button>
+          ))}
+        </div>
+        <div className="flex items-center gap-4 ml-auto">
+          <span className="text-sm text-gray-500 dark:text-gray-400">
+            {safePosters.filter(isPosterActive).length} active now
+          </span>
+          <label className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={hideOutdated}
+              onChange={(e) => setHideOutdated(e.target.checked)}
+              className="w-4 h-4 text-indigo-600 dark:text-indigo-400 rounded border-gray-300 dark:border-gray-600 focus:ring-indigo-500"
+            />
+            Hide outdated posters
+          </label>
+        </div>
       </div>
 
       {/* Add/Edit Form */}
@@ -291,7 +308,7 @@ function PostersEditor({ posters = [], onUpdate, showMessage }) {
                 <input
                   type="text"
                   value={formData.title}
-                  onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                  onChange={(e) => setFormData(withName(formData, 'title', e.target.value))}
                   className="w-full px-3 py-2.5 border border-gray-200 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-indigo-500 bg-white dark:bg-gray-900"
                   placeholder="Poster title"
                 />
@@ -345,6 +362,7 @@ function PostersEditor({ posters = [], onUpdate, showMessage }) {
                     </button>
                   ))}
                 </div>
+                <AudienceNameHint name={formData.title} audience={formData.audience} />
               </div>
 
               <div>

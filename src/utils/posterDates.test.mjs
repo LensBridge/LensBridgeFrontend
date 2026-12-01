@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  endDateToIso, isoToEndDate, isoToStartDate, isShowing, scheduleChanges, scheduleToInstants, startDateToIso
+  endDateToIso, isOutdated, isoToEndDate, isoToStartDate, isShowing, scheduleChanges, scheduleToInstants, startDateToIso
 } from './posterDates.js';
 
 test('the start date begins at local midnight', () => {
@@ -72,4 +72,12 @@ test('changing only the start date keeps the end instant', () => {
 
 test('a cleared date is not sent', () => {
   assert.deepEqual(scheduleChanges({ startDate: '', endDate: '' }, shown), {});
+});
+
+test('a poster is outdated only once its last day is over', () => {
+  const now = new Date(2026, 10, 20, 23, 30); // a late evening, local time
+  assert.equal(isOutdated('2026-11-20', now), false); // still its last day
+  assert.equal(isOutdated('2026-11-19', now), true);
+  assert.equal(isOutdated('2026-12-01', now), false); // upcoming or running
+  assert.equal(isOutdated('', now), false); // no end date
 });
