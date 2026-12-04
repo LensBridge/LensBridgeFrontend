@@ -67,7 +67,7 @@ const emptyQuote = (kind = 'VERSE') => ({
 const emptyJummahPrayer = () => ({
   prayerTime: '13:30',
   khatib: '',
-  room: 'Spiegel Hall'
+  room: 'Spigel Hall'
 });
 
 // ---------------------------------------------------------------------------
